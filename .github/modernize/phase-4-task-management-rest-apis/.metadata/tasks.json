@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Code0 implementation task breakdown for Phase 4 Task Management REST APIs. Planning artifact only; do not execute without explicit human approval.",
+  "tasks": [
+    {
+      "type": "transform",
+      "id": "001-create-task-model",
+      "description": "Create the Task persistence model as the blocking foundation for the task APIs",
+      "reason": "No Task model currently exists, and all task operations require a consistent persisted representation.",
+      "requirements": "Create the Task model under server/src/models using the existing User model as the owner reference. Store title, description, status, priority, dueDate, and ownership; include timestamps. Enforce the allowed status values todo, in-progress, completed and priority values low, medium, high. Validate persisted values consistently with the API. Do not add undocumented arbitrary text length constraints or a request-controlled owner. This task must complete before endpoint implementation.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-implement-task-collection-apis",
+      "description": "Implement authenticated task creation and collection listing",
+      "reason": "The application needs the authenticated collection operations required to create and discover a user's tasks.",
+      "requirements": "Implement POST and GET /api/v1/tasks in the existing task feature module and mount the router in server/src/app.js. Require the existing requireAuthentication middleware before every task operation. For POST, accept only title, description, status, priority, and dueDate; validate the body and supplied values; derive owner exclusively from request.auth.userId and never accept a request-supplied owner. Return a consistent success envelope. For GET, scope both result and count operations to request.auth.userId; support page (default 1), limit (default 10, maximum 100), status and priority filters, keyword search across title and description, and sorting by createdAt or dueDate with descending/newest-first default. Validate query values and return pagination metadata. Use the existing error middleware and response convention; do not add dependencies.",
+      "dependencies": [
+        "001-create-task-model"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-implement-task-item-apis",
+      "description": "Implement owner-scoped task retrieval, updates, and deletion",
+      "reason": "Task item operations must validate identifiers and prevent cross-user data access or mutation.",
+      "requirements": "Implement GET, PATCH, and DELETE /api/v1/tasks/:id using the authenticated task router. Reject malformed MongoDB ObjectIds before querying. Every lookup, update selector, and delete selector must include both the task ID and request.auth.userId; return the same not-found response for absent and foreign-owned tasks. PATCH may change only title, description, status, priority, and dueDate; validate supplied values and reject unsupported keys, including owner/user identifiers, to prevent mass assignment. Return consistent API success/error envelopes. Do not fetch an unscoped task and perform ownership checks afterward.",
+      "dependencies": [
+        "002-implement-task-collection-apis"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-add-mocked-task-api-tests",
+      "description": "Add comprehensive mocked-database tests for the task API contract",
+      "reason": "The new API needs repeatable verification of validation, behavior, and owner isolation without relying on a live database.",
+      "requirements": "Add Node built-in node:test HTTP tests under server/tests using the app factory, an ephemeral listener, and mocked Task model methods in the style of existing tests. Cover authenticated create/list/get/patch/delete success cases; missing, invalid, and unauthenticated requests; all body/query and enum/date validations; owner field and unsupported-field/mass-assignment rejection; page/limit behavior and maximum 100; filters, title/description keyword search, sort choices and newest-first default; invalid ObjectIds; ownership selectors for every read/count/update/delete; and indistinguishable not-found behavior for missing versus another user's task. Assert create ownership comes only from request.auth.userId. Tests must not import the server startup entry point, invoke connectToDatabase, or connect to production MongoDB.",
+      "dependencies": [
+        "003-implement-task-item-apis"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "005-document-task-api",
+      "description": "Document task API usage and query options while preserving authentication guidance",
+      "reason": "API consumers need examples and a clear description of filters, paging, sorting, and response shapes.",
+      "requirements": "Update README.md with authenticated task endpoint request/response examples for collection creation/listing and item get/patch/delete. Document page and limit (including maximum 100), status/priority filters, keyword search over title and description, supported createdAt/dueDate sorting and newest-first default, validation/error response conventions, and that ownership is taken from the authenticated session rather than the body. Preserve all existing authentication setup, cookie, endpoint, and response documentation, as well as existing uncommitted README content. Do not document frontend or Phase 5 features.",
+      "dependencies": [
+        "004-add-mocked-task-api-tests"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "phase-4-task-management-rest-apis",
+    "projectName": "MERN-Stack-Task-Management-System",
+    "language": "JavaScript (Node.js/Express)",
+    "createdAt": "2026-12-14T06:19:09Z",
+    "version": "1.0"
+  }
+}
