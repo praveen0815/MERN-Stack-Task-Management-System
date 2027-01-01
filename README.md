@@ -1,90 +1,168 @@
-# MERN-Stack-Task-Management-System
+# MERN Stack Task Management System
 
-## Server authentication
+A full-stack task management application built using the **MERN stack (MongoDB, Express.js, React.js, and Node.js)**. It provides secure user authentication, task creation and management, status tracking, priority management, search, filtering, and pagination through a RESTful API.
 
-Configure `MONGODB_URI`, a random `JWT_SECRET` of at least 32 characters,
-`JWT_EXPIRES_IN_SECONDS`, and `CLIENT_ORIGIN` in `server/.env` (see
-`server/.env.example`). Authentication tokens are issued in the HttpOnly
-`taskflow_token` cookie.
+## Overview
 
-The server exposes:
+TaskFlow is designed to help users organize, manage, and track their daily tasks through a simple and intuitive interface. Each authenticated user can independently manage their tasks with secure, user-specific access control.
 
-- `POST /api/v1/auth/register` with `{ "name", "email", "password" }`
-- `POST /api/v1/auth/login` with `{ "email", "password" }`
-- `POST /api/v1/auth/logout`
-- `GET /api/v1/auth/me` (requires the authentication cookie)
+## Features
 
-Successful requests return `{ "success": true, "data": ... }`; errors return
-`{ "success": false, "error": { "code", "message" } }`. Run the API from
-`server/` and the client from `client/`.
+### Authentication & Security
+- User registration and login.
+- JWT-based authentication.
+- Secure HttpOnly cookie-based token storage.
+- Protected API endpoints.
+- User-specific task ownership.
+- Secure logout functionality.
 
-## Task API
+### Task Management
+- Create, retrieve, update, and delete tasks.
+- Manage task descriptions and due dates.
+- Track task completion status.
+- Assign task priorities.
+- Automatically maintain creation and update timestamps.
 
-All task endpoints require the `taskflow_token` authentication cookie. The task
-owner is taken from the verified JWT; do not send an owner ID in a request.
-Task responses contain `id`, `title`, `description`, `status`, `priority`,
-`dueDate`, `createdAt`, and `updatedAt`.
+### Task Organization
+- Filter tasks by status and priority.
+- Search tasks by title and description.
+- Sort tasks by creation date or due date.
+- Ascending and descending sorting.
+- Server-side pagination.
+- Configurable page size with a maximum limit.
 
-Allowed statuses are `todo`, `in-progress`, and `completed`. Allowed
-priorities are `low`, `medium`, and `high`. A missing status defaults to
-`todo`, a missing priority defaults to `medium`, and a missing due date is
-returned as `null`. Due dates use the `YYYY-MM-DD` format.
+## Tech Stack
 
-### Create a task
-
-`POST /api/v1/tasks`
-
-```json
-{
-  "title": "Complete MERN assessment",
-  "description": "Implement TaskFlow task management",
-  "status": "todo",
-  "priority": "high",
-  "dueDate": "2026-12-20"
-}
-```
-
-Returns `201 Created`:
-
-```json
-{
-  "success": true,
-  "data": {
-    "task": {
-      "id": "64b64c7f5f1d2c0012345678",
-      "title": "Complete MERN assessment",
-      "description": "Implement TaskFlow task management",
-      "status": "todo",
-      "priority": "high",
-      "dueDate": "2026-12-20",
-      "createdAt": "2026-12-14T00:00:00.000Z",
-      "updatedAt": "2026-12-14T00:00:00.000Z"
-    }
-  }
-}
-```
-
-### List tasks
-
-`GET /api/v1/tasks`
-
-Supported query parameters:
-
-| Parameter | Behavior |
+| Category | Technologies |
 |---|---|
-| `page` | Positive integer; defaults to `1`. |
-| `limit` | Positive integer; defaults to `10` and is capped at `100`. |
-| `status` | Filter by `todo`, `in-progress`, or `completed`. |
-| `priority` | Filter by `low`, `medium`, or `high`. |
-| `search` | Search task title and description keywords. |
-| `sortBy` | `createdAt` or `dueDate`; defaults to `createdAt`. |
-| `order` | `asc` or `desc`; defaults to `desc` (newest first). |
+| Frontend | React.js, JavaScript |
+| Backend | Node.js, Express.js |
+| Database | MongoDB |
+| Authentication | JSON Web Tokens (JWT) |
+| Security | HttpOnly Cookies |
+| API Architecture | RESTful APIs |
+| Version Control | Git, GitHub |
 
-Example:
+## Project Structure
 
-`GET /api/v1/tasks?page=1&limit=10&status=todo&priority=high&search=assessment&sortBy=createdAt&order=desc`
+```text
+MERN-Stack-Task-Management-System/
+│
+├── client/
+│   ├── public/
+│   ├── src/
+│   └── package.json
+│
+├── server/
+│   ├── src/
+│   ├── .env.example
+│   └── package.json
+│
+├── .gitignore
+└── README.md
+```
 
-Returns `200 OK`:
+## Application Architecture
+
+```text
+             USER
+               |
+               v
+        REACT FRONTEND
+               |
+               | HTTP Requests
+               | HttpOnly Cookie
+               v
+        EXPRESS REST API
+               |
+               v
+       AUTHENTICATION MIDDLEWARE
+               |
+               v
+        JWT VERIFICATION
+               |
+               v
+        TASK CONTROLLERS
+               |
+               v
+         TASK SERVICES
+               |
+               v
+       MONGODB DATABASE
+```
+
+## Getting Started
+
+### Prerequisites
+
+Make sure the following tools are installed:
+
+- Node.js
+- npm
+- MongoDB (local installation or MongoDB Atlas)
+- Git
+
+### Authentication APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Authenticate a user |
+| POST | `/auth/logout` | Logout the current user |
+| GET | `/auth/me` | Retrieve authenticated user |
+
+### Task APIs
+
+All task endpoints require a valid authentication cookie.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/tasks` | Create a task |
+| GET | `/tasks` | Retrieve all user tasks |
+| GET | `/tasks/:id` | Retrieve a specific task |
+| PATCH | `/tasks/:id` | Update a task |
+| DELETE | `/tasks/:id` | Delete a task |
+
+### Task Properties
+
+| Property | Description | Allowed Values |
+|---|---|---|
+| `title` | Task title | String |
+| `description` | Task details | String |
+| `status` | Current task status | todo, in-progress, completed |
+| `priority` | Task priority | low, medium, high |
+| `dueDate` | Task deadline | YYYY-MM-DD or null |
+| `createdAt` | Creation timestamp | ISO 8601 |
+| `updatedAt` | Last update timestamp | ISO 8601 |
+
+**Default values:**
+- Status: `todo`
+- Priority: `medium`
+- Due date: `null`
+
+### Task Filtering & Pagination
+
+The task listing endpoint supports the following query parameters:
+
+| Parameter | Description | Default |
+|---|---|---|
+| `page` | Current page number | 1 |
+| `limit` | Number of records per page | 10 |
+| `status` | Filter by task status | All |
+| `priority` | Filter by priority | All |
+| `search` | Search title and description | None |
+| `sortBy` | Sort by createdAt or dueDate | createdAt |
+| `order` | Sorting direction | desc |
+
+**Example Request:**
+
+```http
+GET /api/v1/tasks?page=1&limit=10&status=todo&priority=high&search=assessment&sortBy=createdAt&order=desc
+```
+
+### API Response Format
+
+Successful response:
 
 ```json
 {
@@ -101,23 +179,21 @@ Returns `200 OK`:
 }
 ```
 
-### Retrieve, update, and delete a task
-
-- `GET /api/v1/tasks/:id` retrieves one task owned by the authenticated user.
-- `PATCH /api/v1/tasks/:id` updates only supplied `title`, `description`,
-  `status`, `priority`, or `dueDate` fields. Unsupported fields, including
-  owner identifiers, are rejected.
-- `DELETE /api/v1/tasks/:id` deletes one task owned by the authenticated user
-  and returns `200 OK` with
-  `{ "success": true, "data": { "message": "Task deleted successfully" } }`.
-
-Example update:
+Error response:
 
 ```json
-{ "status": "completed", "dueDate": null }
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Error description"
+  }
+}
+```
+## Author
+
+**Praveenkumar R.**
+
 ```
 
-Malformed IDs and invalid request or query values return `400`; unauthenticated
-requests return `401`; missing tasks and tasks owned by another user both
-return the same `404` response. Error responses use
-`{ "success": false, "error": { "code": "...", "message": "..." } }`.
+**Built with MongoDB, Express.js, React.js, and Node.js.**
